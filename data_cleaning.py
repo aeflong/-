@@ -33,17 +33,22 @@ df=df.drop(df[df["city"]=="iPhone 15"].index)
 
 # price*quantity==total_amount判断数据是否有问题(理论比较实际)
 df["total_amount"]=pd.to_numeric(df["total_amount"])
-error_data=~np.isclose(df["price"]*df["quantity"],df["total_amount"])
-df["error"]=error_data
-# print(df.loc[df["error"]])
-# print(df.loc[2])
+df["error_data"]=~np.isclose(df["price"]*df["quantity"],df["total_amount"])
 df.loc[1,"total_amount"]=df.loc[1,"price"]*df.loc[1,"quantity"]
-# print(df.loc[2])
+# print(df[df["quantity"]==0])
+df=df.drop(16)
 
 # payment_method
 # print(df["payment_method"].unique())
 
-# order_date
+# order_date和delivery_date
+# print(df["order_date"])
+df["order_date"]=pd.to_datetime(df["order_date"])
+df["delivery_date"]=pd.to_datetime(df["delivery_date"])
+df["delivery_date"]=df["delivery_date"].fillna(df["order_date"]+pd.Timedelta(days=2))
+# print(df["order_date"],df["delivery_date"])
+
+# print(df.info())
 
 # 输出数据
 df.to_csv('clean_data.csv',index=False)
