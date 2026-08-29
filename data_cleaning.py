@@ -1,0 +1,49 @@
+import pandas as pd
+import numpy as np
+pd.set_option('display.max_columns', None)
+df=pd.read_csv(r"C:\Users\MECHREVO\Desktop\Excel\messy_ecommerce_data.csv")
+# print(df.head())
+# print(df.info())
+# print(df.isnull().sum())
+
+# gender
+# print(df["gender"].unique())
+df["gender"]=df["gender"].map({"男":"1","女":"0"})
+df=df.dropna(subset=["gender"])
+# print(df["gender"].unique())
+
+# age
+# print(df["age"].unique())
+df["age"]=df["age"].replace({"三十":30})
+df["age"]=pd.to_numeric(df["age"])
+df.loc[(df["age"]>=85)|(df["age"]<=15),"age"]=np.nan
+df["age"]=df["age"].fillna(df["age"].median()).astype(int)
+# print(df["age"].unique())
+# print(df.info())
+
+# city
+# print(df["city"].unique())
+# print(df[df["city"]=="iPhone 15"])
+df=df.drop(df[df["city"]=="iPhone 15"].index)
+# print(df["city"].unique())
+# print(df.info())
+
+# product_name和category
+# print(df["category"],df["product_name"])
+
+# price*quantity==total_amount判断数据是否有问题(理论比较实际)
+df["total_amount"]=pd.to_numeric(df["total_amount"])
+error_data=~np.isclose(df["price"]*df["quantity"],df["total_amount"])
+df["error"]=error_data
+# print(df.loc[df["error"]])
+# print(df.loc[2])
+df.loc[1,"total_amount"]=df.loc[1,"price"]*df.loc[1,"quantity"]
+# print(df.loc[2])
+
+# payment_method
+# print(df["payment_method"].unique())
+
+# order_date
+
+# 输出数据
+df.to_csv('clean_data.csv',index=False)
