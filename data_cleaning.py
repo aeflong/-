@@ -49,7 +49,7 @@ df["delivery_date"]=df["delivery_date"].fillna(df["order_date"]+pd.Timedelta(day
 # print(df["order_date"],df["delivery_date"])
 
 # is_vip
-df["is_vip"]=df["is_vip"].astype(bool)
+df["is_vip"]=df["is_vip"].map({"TRUE":True,"FALSE":False})
 
 # rating
 # print(df["rating"])
@@ -108,5 +108,57 @@ plt.ylabel("quantity")
 plt.xticks(rotation=45)
 plt.tight_layout()
 plt.savefig("不同种类物品销售数量情况.png",dpi=300)
+plt.show()
+plt.close()
+
+# vip和非vip消费比较
+plt.figure(figsize=(8,6))
+vip=df.groupby("is_vip")["total_amount"].sum().sort_values(ascending=False)
+vip.plot(kind="bar",color="red")
+plt.title("vip和非vip消费比较")
+plt.xlabel("is_vip")
+plt.ylabel("total_amount")
+plt.tight_layout()
+plt.savefig("vip和非vip消费比较.png",dpi=300)
+plt.show()
+plt.close()
+
+# 消费者年龄分布
+plt.figure(figsize=(8,6))
+bins=[15,20,25,30,35,40,45,50,55,60,65,70,75,80,85]
+cut_age=pd.cut(df["age"],bins=bins)# 切完之后变量代表每一个元素所在区间，统计总和后可以画图
+cut_age.value_counts().plot(kind="line",color="red")
+plt.title("消费者年龄分布")
+plt.xlabel("age")
+plt.ylabel("counts")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig("消费者年龄分布.png",dpi=300)
+plt.show()
+plt.close()
+
+# 不同城市不同性别消费
+plt.figure(figsize=(8,6))
+diff=df.groupby(["city","gender"])["total_amount"].sum().sort_values(ascending=False)
+diff.plot(kind="bar",color="red")
+plt.title("不同城市不同性别消费")
+plt.xlabel("city"
+           "gender")
+plt.ylabel("total_amount")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig("不同城市不同性别消费.png",dpi=300)
+plt.show()
+plt.close()
+
+# 不同日期订单趋势
+plt.figure(figsize=(8,6))
+order_counts=df.groupby(["order_date"]).size()
+order_counts.plot(kind="line",color="red")
+plt.title("不同日期订单趋势")
+plt.xlabel("order_date")
+plt.ylabel("counts")
+plt.tight_layout()
+plt.savefig("不同日期订单趋势.png",dpi=300)
 plt.show()
 plt.close()
